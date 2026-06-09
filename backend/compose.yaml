@@ -23,10 +23,10 @@ services:
       - PY_DEBUG_PORT
       - PYTHONUNBUFFERED=1
       - GEVENT_SUPPORT=True
-      - 'RUN=python -Xfrozen_modules=off -u -m debugpy --listen 0.0.0.0:$PY_DEBUG_PORT -m gunicorn -c /app/gunicorn_conf.py app.__main__:app --reload'
-    command: python -Xfrozen_modules=off -u -m debugpy --listen 0.0.0.0:$PY_DEBUG_PORT -m gunicorn -c /app/gunicorn_conf.py app.__main__:app --reload
+      - 'RUN=sh -c ''if [ -n "$$PY_DEBUG_PORT" ]; then python -Xfrozen_modules=off -u -m debugpy --listen 0.0.0.0:$$PY_DEBUG_PORT -m gunicorn -c /app/gunicorn_conf.py app.__main__:app --reload; else gunicorn -c /app/gunicorn_conf.py app.__main__:app; fi'''
+    command: sh -c 'if [ -n "$$PY_DEBUG_PORT" ]; then python -Xfrozen_modules=off -u -m debugpy --listen 0.0.0.0:$$PY_DEBUG_PORT -m gunicorn -c /app/gunicorn_conf.py app.__main__:app --reload; else gunicorn -c /app/gunicorn_conf.py app.__main__:app; fi'
     ports:
-      - "127.0.0.1:$PY_DEBUG_PORT:$PY_DEBUG_PORT"
+      - "127.0.0.1:${PY_DEBUG_PORT:-59908}:${PY_DEBUG_PORT:-59908}"
 
   team-pong-nginx:
     image: nginx:1.21.1
