@@ -1,4 +1,5 @@
 $DOMAIN {
 	log $PROJECT_NAME
+	import /root/wordpress-docker-staticsites-for-neowp/caddy-routes/pong.filmtage-bayerischer-schulen.de/*.caddy
 	reverse_proxy :$PORT
 }
