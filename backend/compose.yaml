@@ -28,6 +28,9 @@ services:
       - "127.0.0.1:${PY_DEBUG_PORT:-59908}:${PY_DEBUG_PORT:-59908}"
 
   team-pong-nginx:
+    depends_on:
+      team-pong-flask:
+        condition: service_started
     image: nginx:1.31.11
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
