@@ -2,8 +2,8 @@ bind = '0.0.0.0:80'
 backlog = 2048
 
 workers = 1
-worker_class = 'eventlet'
-worker_connections = 1000
+worker_class = 'gthread'
+threads = 100
 timeout = 30
 keepalive = 1
 

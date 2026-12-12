@@ -14,7 +14,7 @@ app = Flask(
     static_url_path="/static",
 )
 CORS(app)
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="eventlet") # , engineio_logger=True, logger=True)
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 db = dataset.connect(
     'sqlite:///db.sqlite', engine_kwargs={"connect_args": {'check_same_thread': False}})
 
@@ -296,10 +296,18 @@ async def gameloop():
         end_game()
 
 
-@app.before_first_request
+# One Gunicorn worker owns the game. Flask 3 removed before_first_request,
+# so serialize simultaneous first requests and keep the loop off request threads.
+_loop_lock = threading.Lock()
+_loop_thread = None
+
+
+@app.before_request
 def start_gameloop_thread():
-    _thread = threading.Thread(target=asyncio.run, args=(gameloop(),))
-    _thread.start()
+    global _loop_thread
+    with _loop_lock:
+        if _loop_thread is None or not _loop_thread.is_alive():
+            _loop_thread = socketio.start_background_task(asyncio.run, gameloop())
 
 
 if __name__ == "__main__":
