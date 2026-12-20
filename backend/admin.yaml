@@ -1,0 +1,3 @@
+backup:
+  sqlite-online:
+    - backend/app/db.sqlite
